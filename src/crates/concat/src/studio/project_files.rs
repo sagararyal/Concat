@@ -192,6 +192,7 @@ impl Studio {
                 self.proxied.clear();
                 self.echo = None;
                 self.dirty = false;
+                self.script = None;
                 self.project_name = info.name.clone();
                 self.export.name = projects::folder_name(&info.name);
                 // Destination: a Browse pick remembered for this project, or
@@ -515,6 +516,7 @@ impl Studio {
         self.host.playback.set_muted(false);
         self.echo = None;
         self.dirty = false;
+        self.script = None;
         self.selection.clear();
         self.transition_selected = None;
         self.gesture = Gesture::None;
