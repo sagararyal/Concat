@@ -364,6 +364,7 @@ pub fn reserved(chord: &str) -> bool {
     // system's own.
     let apple = cfg!(target_os = "macos");
     matches!(chord, "ctrl+o" | "ctrl+w")
+        || (apple && chord == "ctrl+shift+w")
         || (!apple && matches!(chord, "ctrl+q" | "f10" | "alt+f" | "alt+e" | "alt+v"))
 }
 
@@ -775,6 +776,8 @@ mod tests {
             assert!(reserved("f10"));
             assert!(reserved("alt+f"));
             assert!(reserved("ctrl+q"));
+        } else {
+            assert!(reserved("ctrl+shift+w"));
         }
     }
 

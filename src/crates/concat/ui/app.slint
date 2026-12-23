@@ -623,6 +623,13 @@ export component App inherits Window {
             }
         }
 
+        // ⇧⌘W closes the project on a Mac, where ⌘W is the window's.
+        KeyBinding {
+            keys: @keys(Control + Shift + W);
+            enabled: root.macos && !root.on-start;
+            activated => { root.app-menu-selected("close-project"); }
+        }
+
         KeyBinding {
             keys: @keys(Control + Q);
             enabled: !root.macos;
@@ -766,6 +773,7 @@ export component App inherits Window {
                     root.menu-opened(index);
                 }
 
+                close-project => { root.app-menu-selected("close-project"); }
                 own-buttons: root.own-window-buttons;
                 covered: root.sheets-top > 0 && root.sheet-up;
                 // A close goes the way every close does: the project is
