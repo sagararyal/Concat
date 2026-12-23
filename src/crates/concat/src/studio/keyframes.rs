@@ -2623,7 +2623,7 @@ impl Studio {
                     t("studio.closeProject"),
                     Glyph::Import,
                     &if platform::MACOS {
-                        String::new()
+                        platform::keys(&["Control", "Shift", "W"])
                     } else {
                         platform::keys(&["Control", "W"])
                     },
