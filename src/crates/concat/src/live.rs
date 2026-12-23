@@ -56,7 +56,14 @@ impl Live {
         let (reply, answer) = mpsc::channel();
         let switch = Arc::clone(&self.switch);
         let path = path.to_owned();
+        // Taken by whichever comes first, the window or the end of the
+        // wait: a call answered with an error never lands afterwards.
+        let taken = Arc::new(AtomicBool::new(false));
+        let late = Arc::clone(&taken);
         slint::invoke_from_event_loop(move || {
+            if late.swap(true, Ordering::AcqRel) {
+                return;
+            }
             let mut outcome = None;
             Shell::with(|shell, app| {
                 let result = {
@@ -82,6 +89,10 @@ impl Live {
         .map_err(|_| closing())?;
         match answer.recv_timeout(PATIENCE) {
             Ok(result) => result,
+            // Already running there: its answer is on the way.
+            Err(RecvTimeoutError::Timeout) if taken.swap(true, Ordering::AcqRel) => {
+                answer.recv().unwrap_or_else(|_| Err(closing()))
+            }
             Err(RecvTimeoutError::Timeout) => Err(ApiError::failed(format!(
                 "the window did not answer within {} s: it may be busy with a dialog or a long task",
                 PATIENCE.as_secs()
