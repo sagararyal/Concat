@@ -2614,11 +2614,10 @@ impl Studio {
                     true,
                 ),
                 rule(),
-                // The last row is each platform's own word for leaving:
-                // Close Window on a Mac; Exit on Windows, where Alt+F4 is
-                // it; Quit on Linux, with Ctrl+Q. Ctrl+W, ⌘W on a Mac,
-                // closes the document instead, which is the project; ⌘W is
-                // the window's only on the launch screen, which has no menu.
+                // The last row is each platform's own word for leaving: Quit
+                // on a Mac and on Linux, with ⌘Q and Ctrl+Q; Exit on Windows,
+                // where Alt+F4 is it. Ctrl+W, ⌘W on a Mac, closes the
+                // document instead, which is the project.
                 row(
                     "close-project",
                     t("studio.closeProject"),
@@ -2629,7 +2628,7 @@ impl Studio {
                 MenuItemData {
                     id: "close-window".into(),
                     label: if platform::MACOS {
-                        t("studio.closeWindow")
+                        t("studio.quitConcat")
                     } else if cfg!(windows) {
                         t("studio.exit")
                     } else {
@@ -2638,9 +2637,7 @@ impl Studio {
                     .into(),
                     kind: MenuRow::Action,
                     glyph: Glyph::Close,
-                    shortcut: if platform::MACOS {
-                        String::new()
-                    } else if cfg!(windows) {
+                    shortcut: if cfg!(windows) {
                         platform::keys(&["Alt", "F4"])
                     } else {
                         platform::keys(&["Control", "Q"])
