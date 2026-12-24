@@ -85,7 +85,6 @@ component MenuLabel inherits Rectangle {
 
 component HeaderIconButton inherits Rectangle {
     in property <Glyph> glyph;
-    in property <string> tip;
 
     callback clicked();
 
@@ -107,11 +106,6 @@ component HeaderIconButton inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
-    }
-
-    if root.tip != "": Tip {
-        text: root.tip;
-        active: touch.has-hover;
     }
 }
 
@@ -164,8 +158,6 @@ export component TitleBar inherits Rectangle {
     in property <int> keyboard-menu: -1;
     in property <int> keyboard-token;
     callback open-settings();
-    /// Back to the projects on the launch screen: File > Close Project.
-    callback close-project();
     /// Somebody is signed in to the Hub: the account button is their
     /// letter in its circle, and opens their menu. Nobody: a head and
     /// shoulders, and it opens the sign-in.
@@ -231,16 +223,6 @@ export component TitleBar inherits Rectangle {
         // No mark and no wordmark: the strip opens on the menus. A window
         // does not need to say whose it is on every frame, and the launch
         // screen's heading already carries the name where it means something.
-
-        // The way back to the projects, where a back arrow is looked for.
-        if !root.minimal && !root.covered: VerticalLayout {
-            alignment: center;
-            HeaderIconButton {
-                glyph: Glyph.chevron-left;
-                tip: I18n.t("studio.closeProject");
-                clicked => { root.close-project(); }
-            }
-        }
 
         // Each label reports its own position rather than a fixed one: they
         // are sized from their text, so where "View" starts depends on how

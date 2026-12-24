@@ -2615,18 +2615,15 @@ impl Studio {
                 ),
                 rule(),
                 // The last row is each platform's own word for leaving:
-                // Close Window on a Mac, where ⌘W is it; Exit on Windows,
-                // where Alt+F4 is; Quit on Linux, with Ctrl+Q. Off the Mac
-                // Ctrl+W closes the document instead, which is the project.
+                // Close Window on a Mac; Exit on Windows, where Alt+F4 is
+                // it; Quit on Linux, with Ctrl+Q. Ctrl+W, ⌘W on a Mac,
+                // closes the document instead, which is the project; ⌘W is
+                // the window's only on the launch screen, which has no menu.
                 row(
                     "close-project",
                     t("studio.closeProject"),
                     Glyph::Import,
-                    &if platform::MACOS {
-                        platform::keys(&["Control", "Shift", "W"])
-                    } else {
-                        platform::keys(&["Control", "W"])
-                    },
+                    &platform::keys(&["Control", "W"]),
                     true,
                 ),
                 MenuItemData {
@@ -2642,7 +2639,7 @@ impl Studio {
                     kind: MenuRow::Action,
                     glyph: Glyph::Close,
                     shortcut: if platform::MACOS {
-                        platform::keys(&["Control", "W"])
+                        String::new()
                     } else if cfg!(windows) {
                         platform::keys(&["Alt", "F4"])
                     } else {

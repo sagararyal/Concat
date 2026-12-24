@@ -619,22 +619,17 @@ export component App inherits Window {
             keys: @keys(Control + O);
             activated => { root.app-menu-selected("open"); }
         }
-        // ⌘W closes the window on a Mac. Elsewhere Ctrl+W closes the
-        // document - the project - and Ctrl+Q quits; Windows' Alt+F4 is
-        // the system's, and arrives as the window's close request.
+        // Ctrl+W, ⌘W on a Mac, closes the document - the project. With
+        // none open ⌘W closes the window, as a Mac's does; elsewhere Ctrl+Q
+        // quits, and Windows' Alt+F4 is the system's, and arrives as the
+        // window's close request. Not under a sheet: it covers the menu
+        // this key stands for, and an export may be running in it.
         KeyBinding {
             keys: @keys(Control + W);
-            enabled: root.macos || !root.on-start;
+            enabled: (root.macos || !root.on-start) && !root.sheet-up;
             activated => {
-                root.app-menu-selected(root.macos ? "close-window" : "close-project");
+                root.app-menu-selected(root.on-start ? "close-window" : "close-project");
             }
-        }
-
-        // ⇧⌘W closes the project on a Mac, where ⌘W is the window's.
-        KeyBinding {
-            keys: @keys(Control + Shift + W);
-            enabled: root.macos && !root.on-start;
-            activated => { root.app-menu-selected("close-project"); }
         }
 
         KeyBinding {
@@ -780,7 +775,6 @@ export component App inherits Window {
                     root.menu-opened(index);
                 }
 
-                close-project => { root.app-menu-selected("close-project"); }
                 own-buttons: root.own-window-buttons;
                 covered: root.sheets-top > 0 && root.sheet-up;
                 // A close goes the way every close does: the project is
